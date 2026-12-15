@@ -403,21 +403,11 @@ body.has-demo .scene{height:calc(100dvh - 2.2rem)}
     </div>
     <div class="admin-actions">
       <a class="btn btn-ghost-light btn-small" href="?telao=1" target="_blank" rel="noopener">Abrir telão</a>
-      <button id="btnAdminLogout" class="btn btn-ghost-light btn-small hidden" type="button">Sair</button>
+      
     </div>
   </header>
 
-  <section id="adminLogin" class="card admin-login">
-    <h2>Acesso da organização</h2>
-    <p class="muted">Entre com o e-mail e a senha de administrador do Firebase. Só contas autorizadas no Firestore veem e alteram os dados.</p>
-    <label class="field"><span>E-mail</span><input id="adminEmail" type="email" autocomplete="username" placeholder="organizacao@vega.com.br"></label>
-    <label class="field"><span>Senha</span><input id="adminPassword" type="password" autocomplete="current-password" placeholder="••••••••"></label>
-    <p id="adminLoginError" class="msg msg-error hidden" role="alert"></p>
-    <div id="adminUidBox" class="msg msg-info hidden"></div>
-    <button id="btnAdminLogin" class="btn btn-gold btn-big" type="button">ENTRAR</button>
-  </section>
-
-  <section id="adminPanel" class="hidden">
+  <section id="adminPanel">
     <div class="admin-stats">
       <div class="stat card"><strong id="aDone">0 / 14</strong><span>mesas concluídas</span></div>
       <div class="stat card"><strong id="aPlaying">0</strong><span>mesas jogando agora</span></div>
@@ -504,8 +494,7 @@ const els = {};
  "btnClear","btnSubmit","screenDone","donePhrase","doneTime","doneAttempts","doneRanking",
  "tCount","buildingRoof","buildingStack","foundationText","tRecent","sceneFinished",
  "btnFullscreen","btnDemoFill","finalOverlay","podium","btnFinalClose","confettiCanvas",
- "adminLogin","adminPanel","adminEmail","adminPassword","adminLoginError","adminUidBox",
- "btnAdminLogin","btnAdminLogout","aDone","aPlaying","aWaiting","aBest","btnExportCsv",
+ "adminPanel","aDone","aPlaying","aWaiting","aBest","btnExportCsv",
  "btnResetGame","adminMsg","adminRows"].forEach((id) => { els[id] = $(id); });
 
 let teams = new Map();          // mesa -> dados
@@ -956,46 +945,6 @@ function renderAdmin() {
     els.adminRows.appendChild(tr);
   }
 }
-async function adminLogin() {
-  els.adminLoginError.classList.add("hidden");
-  els.adminUidBox.classList.add("hidden");
-  if (DEMO) {
-    els.adminLogin.classList.add("hidden");
-    els.adminPanel.classList.remove("hidden");
-    els.btnAdminLogout.classList.remove("hidden");
-    store.onTeams(renderAdmin, () => {});
-    return;
-  }
-  const email = els.adminEmail.value.trim();
-  const pass = els.adminPassword.value;
-  if (!email || !pass) {
-    els.adminLoginError.textContent = "Preencha e-mail e senha.";
-    els.adminLoginError.classList.remove("hidden");
-    return;
-  }
-  els.btnAdminLogin.disabled = true;
-  try {
-    const { auth, db, A, F } = store.fb;
-    const cred = await A.signInWithEmailAndPassword(auth, email, pass);
-    store.user = cred.user;
-    const adm = await F.getDoc(F.doc(db, "admins", cred.user.uid));
-    if (!adm.exists()) {
-      els.adminUidBox.innerHTML =
-        "Login aceito, mas esta conta ainda não é administradora.<br>No Firestore, crie a coleção <strong>admins</strong> " +
-        "com um documento de ID <strong>" + cred.user.uid + "</strong> e tente de novo.";
-      els.adminUidBox.classList.remove("hidden");
-      await A.signOut(auth);
-      return;
-    }
-    els.adminLogin.classList.add("hidden");
-    els.adminPanel.classList.remove("hidden");
-    els.btnAdminLogout.classList.remove("hidden");
-    store.onTeams(renderAdmin, (e) => adminMsg(friendlyError(e), false));
-  } catch (e) {
-    els.adminLoginError.textContent = friendlyError(e);
-    els.adminLoginError.classList.remove("hidden");
-  } finally { els.btnAdminLogin.disabled = false; }
-}
 async function resetGame() {
   if (!confirm("Reiniciar o jogo? Isso apaga o registro das 14 mesas (tempos, tentativas e andares).")) return;
   const typed = prompt('Para confirmar, digite REINICIAR:');
@@ -1040,17 +989,15 @@ async function boot() {
   }
 
   if (MODE === "admin") {
+    /* Painel sem login (decisão do Noah em 15/12/2026): abre direto.
+       Não compartilhar o link ?painel=1 com as mesas. */
+    try { await store.ensureAnon(); }
+    catch (e) { els.loadingText.textContent = friendlyError(e); return; }
     els.adminView.classList.remove("hidden");
     els.loading.classList.add("hidden");
-    els.btnAdminLogin.addEventListener("click", adminLogin);
-    els.adminPassword.addEventListener("keydown", (e) => { if (e.key === "Enter") adminLogin(); });
-    els.btnAdminLogout.addEventListener("click", async () => {
-      if (!DEMO) await store.fb.A.signOut(store.fb.auth);
-      location.reload();
-    });
     els.btnResetGame.addEventListener("click", resetGame);
     els.btnExportCsv.addEventListener("click", exportCsv);
-    if (DEMO) adminLogin();
+    store.onTeams(renderAdmin, (e) => adminMsg(friendlyError(e), false));
     return;
   }
 
