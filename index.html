@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construindo 2027 | Vega</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+:root {
+  --navy:#10254b; --blue:#19365f; --gold:#d5a52b;
+  --cream:#f8f7f2; --white:#fff;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--navy); color:white;
+  font-family:Arial,sans-serif;
+}
+header {
+  text-align:center; padding:24px 16px;
+  border-bottom:3px solid var(--gold);
+}
+header h1 { margin:0; font-size:clamp(25px,4vw,48px); }
+header p { color:#e8c96c; margin:8px 0 0; }
+main { max-width:1400px; padding:20px; margin:auto; }
+.card {
+  background:#fff; color:var(--navy); border-radius:16px;
+  padding:22px; margin-bottom:22px;
+}
+h2 { margin-top:0; }
+label { display:block; font-weight:bold; margin:14px 0 6px; }
+input, select {
+  width:100%; padding:13px; border:1px solid #bbb;
+  border-radius:8px; font-size:16px; background:white;
+}
+button {
+  padding:13px 18px; border:0; border-radius:8px;
+  background:var(--gold); color:var(--navy);
+  font-weight:bold; font-size:16px; cursor:pointer;
+}
+button:disabled { opacity:.5; cursor:not-allowed; }
+.actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+#signature {
+  width:100%; height:160px; display:block; touch-action:none;
+  border:2px dashed var(--gold); border-radius:9px;
+  background:#fff;
+}
+#message { margin-top:12px; font-weight:bold; }
+.progress {
+  height:13px; background:#35476a; border-radius:20px;
+  overflow:hidden; margin:12px 0;
+}
+#progressBar { height:100%; width:0; background:var(--gold); }
+.progressText { color:#e8c96c; font-weight:bold; }
+.floor {
+  display:grid; grid-template-columns:85px repeat(8,minmax(0,1fr));
+  gap:5px; margin:8px 0; align-items:stretch;
+}
+.floorLabel {
+  background:var(--blue); color:white; border:1px solid var(--gold);
+  border-radius:7px; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; font-weight:bold;
+  min-height:76px; font-size:15px;
+}
+.brick {
+  background:#fff; color:var(--navy); border:2px solid var(--gold);
+  border-radius:7px; min-width:0; min-height:76px; padding:5px 3px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  align-items:center; overflow:hidden;
+}
+.brickWord {
+  font-weight:bold; font-size:clamp(9px,1.2vw,17px);
+  overflow-wrap:anywhere; text-align:center;
+}
+.brick canvas { width:100%; height:32px; }
+.empty { color:#a2a8b3; font-size:10px; }
+#boardTitle { text-align:center; }
+#board { overflow-x:auto; }
+#boardInner { min-width:850px; }
+#tvLink { color:var(--gold); display:inline-block; margin-top:14px; }
+#connection { font-size:13px; color:#d8e4ff; }
+#completion {
+  display:none; background:var(--gold); color:var(--navy);
+  text-align:center; padding:20px; border-radius:14px; font-weight:bold;
+}
+body.tv header { padding:12px; }
+body.tv main { max-width:1800px; padding:10px; }
+body.tv .card { padding:12px; margin-bottom:10px; }
+body.tv .floor { gap:6px; margin:6px 0; }
+body.tv .floorLabel, body.tv .brick { min-height:78px; }
+body.tv .brick canvas { height:37px; }
+body.tv #boardInner { min-width:1100px; }
+@media(max-width:650px) {
+  main { padding:12px; }
+  .floor { grid-template-columns:62px repeat(8,78px); }
+  #boardInner { min-width:720px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>LIV MANGALÔ</h1>
+  <p>CONSTRUINDO JUNTOS UM FUTURO AINDA MAIOR</p>
+  <div id="connection">Conectando...</div>
+</header>
+
+<main>
+  <section class="card" id="participant">
+    <h2>Seu tijolinho faz parte dessa construção!</h2>
+    <p>Informe sua mesa, sua posição e a palavra do seu tijolinho. Depois, assine com o dedo.</p>
+
+    <label for="table">Sua mesa / andar</label>
+    <select id="table">
+      <option value="">Selecione sua mesa</option>
+    </select>
+
+    <label for="slot">Número do seu tijolinho (1 a 8)</label>
+    <select id="slot">
+      <option value="">Selecione sua posição</option>
+    </select>
+
+    <label for="word">Palavra do seu tijolinho</label>
+    <input id="word" maxlength="40" placeholder="Digite a palavra recebida">
+
+    <label>Sua assinatura</label>
+    <canvas id="signature" width="600" height="160"></canvas>
+    <div class="actions">
+      <button type="button" id="clearSignature">Limpar assinatura</button>
+      <button type="button" id="send">Enviar meu tijolinho</button>
+    </div>
+    <div id="message"></div>
+    <a id="tvLink" href="?painel=1">Abrir visualização do telão</a>
+  </section>
+
+  <section class="card">
+    <h2 id="boardTitle">NOSSO PRÉDIO ESTÁ SENDO CONSTRUÍDO</h2>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="progressText" id="progressText">0 de 112 tijolinhos</div>
+    <div id="completion">PRÉDIO CONCLUÍDO! 112 PESSOAS, 14 MESAS, UM SÓ PROPÓSITO! 💙</div>
+    <div id="board"><div id="boardInner"></div></div>
+  </section>
+</main>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDUabrcj_H7yWgmOUfRQeh9EMG-68iF-ow",
+  authDomain: "vega-construindo-2027.firebaseapp.com",
+  projectId: "vega-construindo-2027",
+  storageBucket: "vega-construindo-2027.firebasestorage.app",
+  messagingSenderId: "958118638550",
+  appId: "1:958118638550:web:5f73e71ee483c0e8076a77"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const docId = (mesa,slot) =>
+  `mesa-${pad(mesa)}-slot-${pad(slot)}`;
+
+const isTV = new URLSearchParams(location.search).get("painel") === "1";
+if (isTV) {
+  document.body.classList.add("tv");
+  $("participant").style.display = "none";
+}
+
+const tableSelect = $("table");
+const slotSelect = $("slot");
+
+for(let i=1;i<=14;i++){
+  const opt=document.createElement("option");
+  opt.value=i;
+  opt.textContent=`Mesa ${pad(i)} — ${i}º andar`;
+  tableSelect.appendChild(opt);
+}
+for(let i=1;i<=8;i++){
+  const opt=document.createElement("option");
+  opt.value=i;
+  opt.textContent=`Posição ${i}`;
+  slotSelect.appendChild(opt);
+}
+
+let currentUser=null;
+let tiles={};
+let strokes=[];
+let activeStroke=null;
+let drawing=false;
+
+const signatureCanvas=$("signature");
+const ctx=signatureCanvas.getContext("2d");
+ctx.lineWidth=3;
+ctx.lineCap="round";
+ctx.lineJoin="round";
+ctx.strokeStyle="#19365f";
+
+function pointFromEvent(e){
+  const rect=signatureCanvas.getBoundingClientRect();
+  return {
+    x:(e.clientX-rect.left)*signatureCanvas.width/rect.width,
+    y:(e.clientY-rect.top)*signatureCanvas.height/rect.height
+  };
+}
+
+signatureCanvas.addEventListener("pointerdown",e=>{
+  drawing=true;
+  signatureCanvas.setPointerCapture(e.pointerId);
+  const p=pointFromEvent(e);
+  activeStroke=[[Math.round(p.x/6),Math.round(p.y/1.6)]];
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y);
+});
+
+signatureCanvas.addEventListener("pointermove",e=>{
+  if(!drawing) return;
+  const p=pointFromEvent(e);
+  const last=activeStroke[activeStroke.length-1];
+  const lx=last[0]*6, ly=last[1]*1.6;
+  if(Math.hypot(p.x-lx,p.y-ly)<4) return;
+  activeStroke.push([
+    Math.max(0,Math.min(100,Math.round(p.x/6))),
+    Math.max(0,Math.min(100,Math.round(p.y/1.6)))
+  ]);
+  ctx.lineTo(p.x,p.y);
+  ctx.stroke();
+});
+
+function finishStroke(){
+  if(!drawing) return;
+  drawing=false;
+  if(activeStroke && activeStroke.length>1) strokes.push(activeStroke);
+  activeStroke=null;
+}
+signatureCanvas.addEventListener("pointerup",finishStroke);
+signatureCanvas.addEventListener("pointercancel",finishStroke);
+
+$("clearSignature").onclick=()=>{
+  strokes=[];
+  activeStroke=null;
+  drawing=false;
+  ctx.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);
+};
+
+function drawSmallSignature(canvas,signature){
+  const context=canvas.getContext("2d");
+  context.clearRect(0,0,canvas.width,canvas.height);
+  context.strokeStyle="#19365f";
+  context.lineWidth=2;
+  context.lineCap="round";
+  context.lineJoin="round";
+  try{
+    const paths=JSON.parse(signature);
+    paths.forEach(points=>{
+      if(!points.length) return;
+      context.beginPath();
+      context.moveTo(points[0][0]/100*canvas.width,
+                     points[0][1]/100*canvas.height);
+      points.slice(1).forEach(p=>{
+        context.lineTo(p[0]/100*canvas.width,
+                       p[1]/100*canvas.height);
+      });
+      context.stroke();
+    });
+  }catch(e){}
+}
+
+function renderBoard(){
+  const inner=$("boardInner");
+  inner.innerHTML="";
+  let total=0;
+
+  for(let mesa=14;mesa>=1;mesa--){
+    const row=document.createElement("div");
+    row.className="floor";
+
+    const label=document.createElement("div");
+    label.className="floorLabel";
+    label.innerHTML=`<span>${mesa}º</span><span>ANDAR</span>`;
+    row.appendChild(label);
+
+    for(let slot=1;slot<=8;slot++){
+      const id=docId(mesa,slot);
+      const data=tiles[id];
+      const brick=document.createElement("div");
+      brick.className="brick";
+
+      const word=document.createElement("div");
+      word.className="brickWord";
+      word.textContent=data ? data.word : "";
+      brick.appendChild(word);
+
+      const sign=document.createElement("canvas");
+      sign.width=180;
+      sign.height=55;
+      if(data) drawSmallSignature(sign,data.signature);
+      brick.appendChild(sign);
+
+      if(data) total++;
+      else {
+        const empty=document.createElement("span");
+        empty.className="empty";
+        empty.textContent=`Peça ${slot}`;
+        brick.appendChild(empty);
+      }
+      row.appendChild(brick);
+    }
+    inner.appendChild(row);
+  }
+
+  $("progressBar").style.width=(total/112*100)+"%";
+  $("progressText").textContent=`${total} de 112 tijolinhos preenchidos`;
+  $("completion").style.display=total===112?"block":"none";
+}
+
+function startRealtime(){
+  db.collection("tiles").onSnapshot(snapshot=>{
+    tiles={};
+    snapshot.forEach(doc=>tiles[doc.id]=doc.data());
+    renderBoard();
+  },error=>{
+    $("connection").textContent="Erro ao atualizar o painel.";
+    console.error(error);
+  });
+}
+
+$("send").onclick=async()=>{
+  const mesa=Number(tableSelect.value);
+  const slot=Number(slotSelect.value);
+  const word=$("word").value.trim();
+
+  if(!mesa || !slot || !word){
+    $("message").textContent="Preencha a mesa, a posição e a palavra.";
+    return;
+  }
+  if(strokes.length===0){
+    $("message").textContent="Faça sua assinatura antes de enviar.";
+    return;
+  }
+
+  let signature=JSON.stringify(strokes);
+  if(signature.length>7900){
+    $("message").textContent="Sua assinatura ficou muito detalhada. Limpe e assine novamente de forma mais simples.";
+    return;
+  }
+
+  const id=docId(mesa,slot);
+  $("send").disabled=true;
+  $("message").textContent="Enviando seu tijolinho...";
+
+  try{
+    await db.collection("tiles").doc(id).set({
+      mesa:mesa,
+      slot:slot,
+      word:word,
+      signature:signature,
+      uid:currentUser.uid,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    $("message").textContent="Seu tijolinho foi colocado no prédio! 💙";
+    $("word").value="";
+    tableSelect.value="";
+    slotSelect.value="";
+    strokes=[];
+    ctx.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);
+  }catch(error){
+    console.error(error);
+    $("message").textContent=
+      "Não foi possível ocupar esse espaço. Talvez ele já tenha sido preenchido. Escolha outra posição.";
+  }finally{
+    $("send").disabled=false;
+  }
+};
+
+auth.signInAnonymously().then(credential=>{
+  currentUser=credential.user;
+  $("connection").textContent="Conectado ao painel em tempo real";
+  startRealtime();
+}).catch(error=>{
+  console.error(error);
+  $("connection").textContent="Falha na conexão. Verifique a configuração do Firebase.";
+});
+</script>
+</body>
+</html>
