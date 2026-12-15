@@ -3,270 +3,387 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14345c">
+  <meta name="theme-color" content="#17365d">
   <title>Construindo 2027 | Vega</title>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
-    :root{--navy:#17365d;--deep:#102847;--blue:#315c83;--yellow:#f4c542;--gold:#d7a62b;--cream:#fffaf0;--ink:#183451;--green:#2b8b5b;--red:#bd4050;--muted:#718096}
-    *{box-sizing:border-box} body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--cream);color:var(--ink)}
-    button,input{font:inherit} button{cursor:pointer} .hidden{display:none!important}
-    .topbar{background:var(--navy);color:white;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:5px solid var(--yellow)}
-    .brand{font-weight:900;letter-spacing:.12em;font-size:clamp(18px,2.8vw,30px)} .brand small{display:block;font-size:10px;letter-spacing:.22em;color:#f7d96b;margin-top:5px}
-    .flowerline{display:flex;gap:8px;align-items:center;color:#ffe27a;font-size:13px}
-    .flower{width:21px;height:21px;display:inline-block;border-radius:50%;background:radial-gradient(circle at center,#315c83 0 21%,transparent 23%),radial-gradient(ellipse at 50% 0%,#f7d45d 0 28%,transparent 30%),radial-gradient(ellipse at 100% 50%,#f7d45d 0 28%,transparent 30%),radial-gradient(ellipse at 50% 100%,#f7d45d 0 28%,transparent 30%),radial-gradient(ellipse at 0% 50%,#f7d45d 0 28%,transparent 30%);filter:drop-shadow(0 1px 1px #8e6d1b)}
-    .wrap{max-width:1180px;margin:0 auto;padding:24px 18px 42px}.panel{background:white;border:1px solid #eadfbf;border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 12px 34px #17365d12;margin:16px 0}
-    h1,h2,h3,p{margin-top:0} h1{font-size:clamp(26px,4vw,46px);line-height:1.08;color:var(--navy)} h2{font-size:clamp(21px,3vw,30px);color:var(--navy);margin-bottom:10px} .muted{color:var(--muted)}
+    :root{--navy:#17365d;--deep:#102847;--blue:#315c83;--yellow:#f4c542;--gold:#d7a62b;--cream:#fffaf0;--ink:#183451;--green:#287b50;--red:#b83243;--muted:#718096}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--cream);color:var(--ink)}button{font:inherit;cursor:pointer}.hidden{display:none!important}
+    .topbar{background:var(--navy);color:#fff;padding:15px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:5px solid var(--yellow)}
+    .brand{font-size:clamp(19px,2.5vw,29px);font-weight:900;letter-spacing:.12em}.brand small{display:block;color:#f7d96b;font-size:10px;letter-spacing:.2em;margin-top:4px}
+    .flowerline{display:flex;align-items:center;gap:9px;color:#ffe28a;font-size:13px}.flower{width:22px;height:22px;display:inline-block;border-radius:50%;background:radial-gradient(circle,#315c83 0 22%,transparent 24%),radial-gradient(ellipse at 50% 0%,#f7d45d 0 28%,transparent 30%),radial-gradient(ellipse at 100% 50%,#f7d45d 0 28%,transparent 30%),radial-gradient(ellipse at 50% 100%,#f7d45d 0 28%,transparent 30%),radial-gradient(ellipse at 0% 50%,#f7d45d 0 28%,transparent 30%)}
+    .wrap{max-width:1180px;margin:auto;padding:24px 18px 42px}.panel{background:#fff;border:1px solid #eadfbf;border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 12px 34px #17365d12;margin:16px 0}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,4vw,46px);line-height:1.08;color:var(--navy)}h2{font-size:clamp(21px,3vw,30px);color:var(--navy);margin-bottom:10px}.muted{color:var(--muted)}
     .eyebrow{color:#a47a13;letter-spacing:.16em;font-size:11px;font-weight:900;text-transform:uppercase}.btn{border:0;border-radius:12px;padding:14px 20px;font-weight:800;background:var(--yellow);color:var(--deep);box-shadow:0 4px 0 #c59622}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.secondary{background:#eaf0f6;box-shadow:none;color:var(--navy)}.btn.dark{background:var(--navy);color:white;box-shadow:0 4px 0 #0b1d34}.btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-    .mesa-pill{display:inline-flex;align-items:center;gap:8px;background:#fff3c5;color:#604912;border:1px solid #ebce70;border-radius:100px;padding:8px 13px;font-weight:800;font-size:13px}
-    .tablet-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.word-bank,.answer-bank{display:flex;flex-wrap:wrap;gap:10px;min-height:94px;padding:15px;border-radius:16px;background:#f5f7fa;border:1px dashed #c8d2df;align-content:flex-start}
-    .word-chip{border:1px solid #d4a832;background:#fff8dd;color:#243b56;border-radius:12px;padding:13px 15px;font-weight:800;box-shadow:0 3px 0 #e4d39e;touch-action:manipulation;user-select:none}.word-chip:active{transform:translateY(2px);box-shadow:none}.word-chip.selected{outline:3px solid #315c83;background:#e7f1fb}
-    .answer-slot{min-width:115px;min-height:48px;padding:8px 12px;border-radius:11px;border:1px dashed #9baabc;background:white;color:#8290a2;font-size:13px;display:flex;align-items:center;justify-content:center}.answer-slot.filled{border:1px solid #d4a832;background:#fff8dd;color:#243b56;font-size:15px;font-weight:800}
-    .feedback{padding:14px 16px;border-radius:13px;margin-top:15px;font-weight:800}.feedback.ok{background:#e6f5eb;color:#206c43}.feedback.no{background:#fff0f0;color:#a72e3e}
-    .timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:25px;color:var(--navy)}
-    .instructions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 18px}
-    /* TV scene */
-    body.tv{background:#0c1d32;color:white;overflow-x:hidden}.tv .topbar{padding:12px 28px}.tv .wrap{max-width:1900px;padding:15px 22px}.tv .panel{background:#102847;border:1px solid #34516f;color:white;box-shadow:none}
-    .tv-title{text-align:center;margin:5px 0 14px}.tv-title h1{color:#fff;margin-bottom:5px}.tv-title p{color:#f5d66d;margin:0}
-    .scene{position:relative;min-height:610px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#7ea5c4 0%,#bed0d9 48%,#e6d8bd 68%,#9b6847 69%,#6b462f 100%);border:2px solid #d5ad4c}
-    .scene:before{content:"";position:absolute;inset:0 0 30% 0;background:radial-gradient(circle at 80% 14%,#fff6cf 0 3%,transparent 3.4%),linear-gradient(180deg,#8bb2d0aa,#dce8e5aa);pointer-events:none}
-    .sun{position:absolute;right:9%;top:7%;width:70px;height:70px;background:#ffe9a5;border-radius:50%;box-shadow:0 0 55px #fff4c0}
-    .ground{position:absolute;bottom:0;left:0;right:0;height:31%;background:linear-gradient(180deg,#986c4b,#66432f 70%,#392c26);border-top:8px solid #b48761}
-    .soil-line{position:absolute;bottom:26%;left:0;right:0;border-top:2px dashed #d4b18c;opacity:.7}
-    .construction{position:absolute;bottom:27%;left:50%;transform:translateX(-50%);width:min(64%,900px);height:0;display:flex;flex-direction:column-reverse;justify-content:flex-start;transition:height 1.3s ease;filter:drop-shadow(0 12px 8px #17233255)}
-    .built-floor{height:39px;flex:0 0 39px;position:relative;display:grid;grid-template-columns:100px repeat(8,1fr);gap:4px;align-items:stretch;background:linear-gradient(90deg,#d8d7d0,#f4f0e3 10%,#c9c9c2 90%,#a6afb3);border:2px solid #73818b;border-bottom:4px solid #6d7d88;padding:3px 5px;animation:rise .85s ease both}
-    @keyframes rise{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
-    .built-floor .floor-name{font-size:10px;font-weight:900;color:#17365d;display:flex;align-items:center;justify-content:center;background:#eee8d8;border-right:2px solid #8e999d}
-    .window{background:#24445f;border:2px solid #d3d5ce;position:relative;box-shadow:inset 0 0 0 2px #172f46}.window.lit{background:#ffd66c;box-shadow:0 0 12px #ffe7a1,inset 0 0 8px #fff1bd}
-    .balcony{position:absolute;left:0;right:0;bottom:-4px;height:5px;background:#a4adb1;border:1px solid #7b8589}
-    .scaffold{position:absolute;bottom:27%;left:50%;transform:translateX(-50%);width:min(69%,960px);height:300px;pointer-events:none;opacity:.4;background:repeating-linear-gradient(90deg,transparent 0 75px,#e8e3d2 76px 79px),repeating-linear-gradient(0deg,transparent 0 43px,#e8e3d2 44px 47px);border:4px solid #e8e3d2;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
-    .flowers{position:absolute;bottom:5%;display:flex;gap:13px;align-items:flex-end}.flowers.left{left:3%}.flowers.right{right:3%}.flowerbig{width:25px;height:25px;border-radius:50%;background:radial-gradient(circle,#315c83 0 23%,transparent 25%),radial-gradient(ellipse at 50% 0,#ffd85c 0 32%,transparent 34%),radial-gradient(ellipse at 100% 50%,#ffd85c 0 32%,transparent 34%),radial-gradient(ellipse at 50% 100%,#ffd85c 0 32%,transparent 34%),radial-gradient(ellipse at 0 50%,#ffd85c 0 32%,transparent 34%);position:relative}.flowerbig:after{content:"";position:absolute;width:3px;height:28px;background:#315c45;left:11px;top:20px;z-index:-1}
-    .tv-stats{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:12px 0;font-weight:800;color:#ffe28a}.tv-rank{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.rank-card{border:1px solid #d5ad4c;border-radius:14px;padding:12px;text-align:center;background:#18385d}.rank-card strong{display:block;font-size:22px;color:#ffdc70}.rank-card span{font-size:13px;color:#e5edf5}
-    .floor-log{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}.floor-tag{font-size:11px;border:1px solid #a88a42;padding:5px 8px;border-radius:100px;color:#fff2bd}
-    @media(max-width:800px){.tablet-grid{grid-template-columns:1fr}.scene{min-height:460px}.construction{width:88%}.built-floor{grid-template-columns:56px repeat(8,1fr);height:29px;flex-basis:29px;gap:2px;padding:2px}.built-floor .floor-name{font-size:7px}.tv-rank{grid-template-columns:1fr}.flowers{gap:5px}.flowerbig{transform:scale(.7)}}
+    .mesa-pill{display:inline-flex;align-items:center;gap:8px;background:#fff3c5;color:#604912;border:1px solid #ebce70;border-radius:100px;padding:8px 13px;font-weight:800;font-size:13px}.instructions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 18px}.timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:25px;color:var(--navy)}
+    .tablet-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.word-bank,.answer-bank{display:flex;flex-wrap:wrap;gap:10px;min-height:96px;padding:15px;border-radius:16px;background:#f5f7fa;border:1px dashed #c8d2df;align-content:flex-start}.word-chip{border:1px solid #d4a832;background:#fff8dd;color:#243b56;border-radius:12px;padding:13px 15px;font-weight:800;box-shadow:0 3px 0 #e4d39e;touch-action:manipulation;user-select:none}.word-chip:active{transform:translateY(2px);box-shadow:none}.answer-slot{min-width:110px;min-height:48px;padding:8px 12px;border-radius:11px;border:1px dashed #9baabc;background:white;color:#8290a2;font-size:13px;display:flex;align-items:center;justify-content:center}.answer-slot.filled{border:1px solid #d4a832;background:#fff8dd;color:#243b56;font-size:15px;font-weight:800}
+    .feedback{padding:14px 16px;border-radius:13px;margin-top:15px;font-weight:800}.feedback.ok{background:#e6f5eb;color:#206c43}.feedback.no{background:#fff0f0;color:#a72e3e}.feedback.info{background:#edf4fb;color:#234b73}.error-detail{font-family:monospace;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#fff5f5;border:1px solid #efc5c5;color:#7e2731;border-radius:10px;padding:10px;margin-top:10px}
+    /* Tela do telão: terreno, estrutura e pavimentos em construção */
+    body.tv{background:#0c1d32;color:#fff;overflow-x:hidden}body.tv .topbar{padding:11px 25px}body.tv .wrap{max-width:1900px;padding:12px 20px}body.tv .panel{background:#102847;border:1px solid #34516f;color:#fff;box-shadow:none}
+    .tv-title{text-align:center;margin:4px 0 12px}.tv-title h1{color:#fff;margin-bottom:4px}.tv-title p{color:#f5d66d;margin:0}.tv-stats{display:flex;justify-content:center;gap:25px;flex-wrap:wrap;margin:10px 0;font-weight:800;color:#ffe28a}
+    .scene{position:relative;min-height:650px;border-radius:24px;overflow:hidden;border:2px solid #d5ad4c;background:linear-gradient(180deg,#77a0c2 0%,#cbdce0 53%,#e7dec9 67%,#956746 68%,#573b2b 100%)}
+    .scene:before{content:"";position:absolute;inset:0 0 32%;background:linear-gradient(180deg,#8bb2d0aa,#e9eee8aa);pointer-events:none}.sun{position:absolute;right:10%;top:7%;width:68px;height:68px;border-radius:50%;background:#fff0bb;box-shadow:0 0 55px #fff0bb}
+    .ground{position:absolute;bottom:0;left:0;right:0;height:31%;background:repeating-linear-gradient(170deg,transparent 0 22px,#4c3427 23px 25px),linear-gradient(180deg,#9a704f,#62422f 76%,#382c26);border-top:8px solid #bb916b}.soil-line{position:absolute;bottom:29%;left:0;right:0;border-top:2px dashed #e4c39a;opacity:.65}
+    .building-site{position:absolute;bottom:29%;left:50%;transform:translateX(-50%);width:min(72%,1040px);height:520px;display:flex;flex-direction:column;justify-content:flex-end;filter:drop-shadow(0 14px 10px #17233266)}
+    .roofline{height:14px;background:linear-gradient(90deg,#aab4ba,#f1eee4,#87959c);border:2px solid #667884;opacity:.9}.floor-stack{display:flex;flex-direction:column;gap:3px;justify-content:flex-end;flex:1;background:repeating-linear-gradient(90deg,transparent 0 24%,#98a4a866 24.2% 24.6%,transparent 24.8% 49.8%);border-left:8px solid #86939a;border-right:8px solid #86939a;padding:4px 5px}
+    .building-floor{height:33px;flex:0 0 33px;display:grid;grid-template-columns:70px repeat(8,1fr);gap:5px;align-items:stretch;background:linear-gradient(90deg,#c7c8c2,#f1eee5 13%,#d6d8d4 88%,#aab4b9);border:1px solid #8b979b;padding:3px 5px;opacity:.28;transition:opacity .5s,filter .5s;position:relative}.building-floor.built{opacity:1;filter:drop-shadow(0 0 7px #ffdb70);animation:floorRise .9s ease both}.floor-name{font-size:10px;font-weight:900;color:#17365d;display:flex;align-items:center;justify-content:center;background:#e9e4d7;border-right:2px solid #8e999d}.window{background:#24445f;border:2px solid #d3d5ce;position:relative;box-shadow:inset 0 0 0 2px #172f46}.window.lit{background:#ffdc77;box-shadow:0 0 12px #ffe7a1,inset 0 0 8px #fff1bd}.window:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #a9c1d3}.floor-phrase{position:absolute;left:75px;right:5px;bottom:-16px;font-size:8px;color:#183451;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;text-shadow:0 1px #fff}
+    @keyframes floorRise{from{transform:translateY(45px);opacity:.15}to{transform:translateY(0);opacity:1}}
+    .scaffold{position:absolute;bottom:29%;left:50%;transform:translateX(-50%);width:min(75%,1080px);height:525px;pointer-events:none;opacity:.24;background:repeating-linear-gradient(90deg,transparent 0 80px,#f0e9d6 82px 85px),repeating-linear-gradient(0deg,transparent 0 38px,#f0e9d6 40px 43px);border:4px solid #eee6d3}
+    .flowers{position:absolute;bottom:5%;display:flex;gap:17px;align-items:flex-end}.flowers.left{left:3%}.flowers.right{right:3%}.flowerbig{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#315c83 0 23%,transparent 25%),radial-gradient(ellipse at 50% 0,#ffd85c 0 32%,transparent 34%),radial-gradient(ellipse at 100% 50%,#ffd85c 0 32%,transparent 34%),radial-gradient(ellipse at 50% 100%,#ffd85c 0 32%,transparent 34%),radial-gradient(ellipse at 0 50%,#ffd85c 0 32%,transparent 34%);position:relative}.flowerbig:after{content:"";position:absolute;width:3px;height:30px;background:#315c45;left:12px;top:24px;z-index:-1}
+    .floor-log{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}.floor-tag{font-size:11px;border:1px solid #a88a42;padding:6px 9px;border-radius:100px;color:#fff2bd}.tv-rank{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.rank-card{border:1px solid #d5ad4c;border-radius:14px;padding:12px;text-align:center;background:#18385d}.rank-card strong{display:block;font-size:20px;color:#ffdc70}.rank-card span{font-size:13px;color:#e5edf5}
+    @media(max-width:850px){.tablet-grid{grid-template-columns:1fr}.scene{min-height:520px}.building-site{width:92%;height:420px}.building-floor{grid-template-columns:43px repeat(8,1fr);height:25px;flex-basis:25px;gap:2px;padding:2px}.floor-name{font-size:7px}.floor-phrase{left:46px;font-size:6px}.tv-rank{grid-template-columns:1fr}.flowers{gap:5px}.flowerbig{transform:scale(.72)}}
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">VEGA <small>CONSTRUINDO 2027</small></div>
-    <div class="flowerline"><span class="flower"></span><span>Um futuro construído em equipe</span><span class="flower"></span></div>
-  </header>
+<header class="topbar">
+  <div class="brand">VEGA <small>CONSTRUINDO 2027</small></div>
+  <div class="flowerline"><span class="flower"></span><span>Um futuro construído em equipe</span><span class="flower"></span></div>
+</header>
 
-  <main id="tabletView" class="wrap hidden">
-    <section class="panel">
-      <div class="eyebrow">Desafio da construção</div>
-      <h1>Uma frase. Um andar. Um futuro.</h1>
-      <div class="instructions"><span class="mesa-pill" id="mesaPill">MESA</span><span class="muted" id="stateLabel">Organizem as oito palavras para construir o andar da equipe.</span></div>
-      <div id="startArea">
-        <p>Quando a equipe estiver pronta, toque em começar. O cronômetro será iniciado e as palavras aparecerão embaralhadas.</p>
-        <button id="startBtn" class="btn">COMEÇAR DESAFIO</button>
+<main id="tabletView" class="wrap hidden">
+  <section class="panel">
+    <div class="eyebrow">Desafio da construção</div>
+    <h1>Uma frase. Um andar. Um futuro.</h1>
+    <div class="instructions"><span class="mesa-pill" id="mesaPill">MESA</span><span class="muted" id="stateLabel">Organizem as oito palavras para construir o andar da equipe.</span></div>
+    <div id="startArea">
+      <p>Quando a equipe estiver pronta, toque em começar. O cronômetro será iniciado e as palavras aparecerão embaralhadas.</p>
+      <button id="startBtn" class="btn">COMEÇAR DESAFIO</button>
+      <div id="startError" class="error-detail hidden"></div>
+    </div>
+    <div id="gameArea" class="hidden">
+      <div class="instructions"><span class="muted">Tempo da equipe</span><span class="timer" id="timer">00:00</span><span class="mesa-pill" id="attempts">0 tentativas</span></div>
+      <div class="tablet-grid">
+        <div><h3>Palavras embaralhadas</h3><p class="muted">Toque em uma palavra para colocá-la na frase. Toque novamente na palavra escolhida para retirá-la.</p><div id="wordBank" class="word-bank"></div></div>
+        <div><h3>Monte a frase na ordem correta</h3><div id="answerBank" class="answer-bank"></div><div class="btnrow"><button id="checkBtn" class="btn">VERIFICAR FRASE</button><button id="resetBtn" class="btn secondary">LIMPAR FRASE</button></div></div>
       </div>
-      <div id="gameArea" class="hidden">
-        <div class="instructions"><span class="muted">Tempo da equipe</span><span class="timer" id="timer">00:00</span><span class="mesa-pill" id="attempts">0 tentativas</span></div>
-        <div class="tablet-grid">
-          <div>
-            <h3>Palavras embaralhadas</h3>
-            <p class="muted">Toque em uma palavra para colocá-la na frase. Para retirar, toque nela novamente.</p>
-            <div id="wordBank" class="word-bank"></div>
-          </div>
-          <div>
-            <h3>Monte a frase na ordem correta</h3>
-            <div id="answerBank" class="answer-bank"></div>
-            <div class="btnrow"><button id="checkBtn" class="btn">VERIFICAR FRASE</button><button id="resetBtn" class="btn secondary">LIMPAR E RECOMEÇAR</button></div>
-          </div>
-        </div>
-        <div id="feedback" class="hidden" role="status"></div>
-      </div>
-      <div id="doneArea" class="hidden">
-        <div class="feedback ok">ANDAR CONCLUÍDO! A frase está correta e já apareceu no telão. 💛</div>
-        <p id="doneTime"></p>
-      </div>
-    </section>
-  </main>
+      <div id="feedback" class="feedback hidden" role="status"></div>
+    </div>
+    <div id="doneArea" class="hidden"><div class="feedback ok">ANDAR CONCLUÍDO! A frase está correta e já apareceu no telão. 💛</div><p id="doneTime"></p></div>
+  </section>
+</main>
 
-  <main id="tvView" class="wrap hidden">
-    <div class="tv-title"><div class="eyebrow" style="color:#f7d76d">Confra Vega · Momento do Compromisso</div><h1>Construindo 2027</h1><p>14 mesas · 14 andares · Um futuro construído por todos</p></div>
-    <div class="tv-stats"><span id="tvProgress">0 de 14 andares concluídos</span><span id="tvClock">A construção está prestes a começar</span></div>
-    <section class="scene">
-      <div class="sun"></div><div class="scaffold" id="scaffold"></div>
-      <div class="construction" id="construction"></div>
-      <div class="ground"></div><div class="soil-line"></div>
-      <div class="flowers left"><span class="flowerbig"></span><span class="flowerbig"></span><span class="flowerbig"></span><span class="flowerbig"></span></div>
-      <div class="flowers right"><span class="flowerbig"></span><span class="flowerbig"></span><span class="flowerbig"></span><span class="flowerbig"></span></div>
-    </section>
-    <section class="panel" style="margin-top:14px">
-      <h2 style="color:white;text-align:center">Frases que já fazem parte do prédio</h2>
-      <div id="floorLog" class="floor-log"><span class="muted">Aguardando a primeira equipe...</span></div>
-    </section>
-    <section class="panel" style="margin-top:14px">
-      <h2 style="color:white;text-align:center">As equipes mais rápidas</h2>
-      <div id="ranking" class="tv-rank">
-        <div class="rank-card"><strong>1º lugar</strong><span>Aguardando</span></div>
-        <div class="rank-card"><strong>2º lugar</strong><span>Aguardando</span></div>
-        <div class="rank-card"><strong>3º lugar</strong><span>Aguardando</span></div>
-      </div>
-    </section>
-    <div id="allDone" class="panel hidden" style="text-align:center;background:#fff4cf;color:#17365d"><h1>PRÉDIO CONCLUÍDO!</h1><h2>14 mesas. 14 conquistas. Um futuro construído por todos.</h2><p>VEGA · CONSTRUINDO 2027</p></div>
-  </main>
+<main id="tvView" class="wrap hidden">
+  <div class="tv-title"><div class="eyebrow" style="color:#f7d76d">Confra Vega · Momento do Compromisso</div><h1>Construindo 2027</h1><p>14 mesas · 14 andares · Um futuro construído por todos</p></div>
+  <div class="tv-stats"><span id="tvProgress">0 de 14 andares concluídos</span><span id="tvClock">A construção está prestes a começar</span></div>
+  <section class="scene">
+    <div class="sun"></div><div class="scaffold"></div>
+    <div class="building-site"><div class="roofline"></div><div class="floor-stack" id="floorStack"></div></div>
+    <div class="ground"></div><div class="soil-line"></div>
+    <div class="flowers left"><span class="flowerbig"></span><span class="flowerbig"></span><span class="flowerbig"></span><span class="flowerbig"></span></div>
+    <div class="flowers right"><span class="flowerbig"></span><span class="flowerbig"></span><span class="flowerbig"></span><span class="flowerbig"></span></div>
+  </section>
+  <section class="panel" style="margin-top:14px"><h2 style="color:white;text-align:center">Frases que já fazem parte do prédio</h2><div id="floorLog" class="floor-log"><span class="muted">Aguardando a primeira equipe...</span></div></section>
+  <section class="panel" style="margin-top:14px"><h2 style="color:white;text-align:center">As equipes mais rápidas</h2><div id="ranking" class="tv-rank"><div class="rank-card"><strong>1º lugar</strong><span>Aguardando</span></div><div class="rank-card"><strong>2º lugar</strong><span>Aguardando</span></div><div class="rank-card"><strong>3º lugar</strong><span>Aguardando</span></div></div></section>
+  <div id="allDone" class="panel hidden" style="text-align:center;background:#fff4cf;color:#17365d"><h1>PRÉDIO CONCLUÍDO!</h1><h2>14 mesas. 14 conquistas. Um futuro construído por todos.</h2><p>VEGA · CONSTRUINDO 2027</p></div>
+</main>
 
-  <main id="errorView" class="wrap hidden"><section class="panel"><h2>Não foi possível abrir este jogo</h2><p id="errorText">Confira o endereço utilizado.</p><p class="muted">Tablet: use o endereço terminado em <b>?mesa=1</b> até <b>?mesa=14</b>. Telão: use <b>?painel=1</b>.</p></section></main>
+<main id="errorView" class="wrap hidden"><section class="panel"><h2>Não foi possível abrir este jogo</h2><p id="errorText">Confira o endereço utilizado.</p><p class="muted">Tablet: use o endereço terminado em <b>?mesa=1</b> até <b>?mesa=14</b>. Telão: use <b>?painel=1</b>.</p></section></main>
 
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyDUabrc_j_H7yWgmOUfRQeh9EMG-68iF-ow",
-    authDomain: "vega-construindo-2027.firebaseapp.com",
-    projectId: "vega-construindo-2027",
-    storageBucket: "vega-construindo-2027.firebasestorage.app",
-    messagingSenderId: "958118638550",
-    appId: "1:958118638550:web:5f73e71ee483c0e8076a77"
-  };
+'use strict';
 
-  // Frases validadas no material da dinâmica. Cada frase tem oito palavras.
-  const CHALLENGES = {
-    1:"Em 2027 lançamos quatro empreendimentos com 786 unidades.",
-    2:"Max Guará, Sudoeste e Gama saem do papel.",
-    3:"O Terrazo T-30 será o nosso maior lançamento.",
-    4:"Nossa fábrica começa a produzir casas em setembro.",
-    5:"Uma casa montada em sete dias, com qualidade.",
-    6:"Light Steel Frame: construção industrializada, previsível e inovadora.",
-    7:"Vamos superar as 316 unidades vendidas em 2026.",
-    8:"Cada repasse no prazo fortalece a nossa história.",
-    9:"Estrela Dalva, Santa Rita e Retiro I avançam.",
-    10:"Crescer 21% ao ano com metas e disciplina.",
-    11:"Parceria forte com a CAIXA abre novos caminhos.",
-    12:"Goiânia e Distrito Federal: crescemos onde nos conhecem.",
-    13:"Construímos a moradia da nova vida das famílias.",
-    14:"Quarenta anos depois, o melhor está por vir."
-  };
-  const params = new URLSearchParams(location.search);
-  const tableNumber = Number(params.get('mesa'));
-  const isTV = params.get('painel') === '1';
-  const $ = id => document.getElementById(id);
-  let app, auth, db, user, teamRef, teamData, words = [], chosen = [], timerHandle = null, startedMillis = null, allTeams = {};
+const firebaseConfig = {
+  apiKey: "AIzaSyDUabrc_j_H7yWgmOUfRQeh9EMG-68iF-ow",
+  authDomain: "vega-construindo-2027.firebaseapp.com",
+  projectId: "vega-construindo-2027",
+  storageBucket: "vega-construindo-2027.firebasestorage.app",
+  messagingSenderId: "958118638550",
+  appId: "1:958118638550:web:5f73e71ee483c0e8076a77"
+};
 
-  function showError(message){ $('errorText').textContent=message; $('errorView').classList.remove('hidden'); }
-  function teamId(n){ return 'mesa-' + String(n).padStart(2,'0'); }
-  function shuffle(list){ const a=[...list]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-  function elapsed(){ return startedMillis ? Math.max(0,Date.now()-startedMillis) : 0; }
-  function formatTime(ms){const s=Math.floor(ms/1000),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-  function getStartedMillis(data){ if(!data || !data.startedAt) return null; return data.startedAt.toMillis ? data.startedAt.toMillis() : new Date(data.startedAt).getTime(); }
+// Cada frase tem oito palavras, conforme o material aprovado para a dinâmica.
+const CHALLENGES = {
+  1: "Em 2027 lançamos quatro empreendimentos com 786 unidades.",
+  2: "Max Guará, Sudoeste e Gama saem do papel.",
+  3: "O Terrazo T-30 será o nosso maior lançamento.",
+  4: "Nossa fábrica começa a produzir casas em setembro.",
+  5: "Uma casa montada em sete dias, com qualidade.",
+  6: "Light Steel Frame: construção industrializada, previsível e inovadora.",
+  7: "Vamos superar as 316 unidades vendidas em 2026.",
+  8: "Cada repasse no prazo fortalece a nossa história.",
+  9: "Estrela Dalva, Santa Rita e Retiro I avançam.",
+  10: "Crescer 21% ao ano com metas e disciplina.",
+  11: "Parceria forte com a CAIXA abre novos caminhos.",
+  12: "Goiânia e Distrito Federal: crescemos onde nos conhecem.",
+  13: "Construímos a moradia da nova vida das famílias.",
+  14: "Quarenta anos depois, o melhor está por vir."
+};
 
-  function renderTablet(){
-    $('mesaPill').textContent='MESA '+String(tableNumber).padStart(2,'0')+' · '+tableNumber+'º ANDAR';
-    $('tabletView').classList.remove('hidden');
-    $('startBtn').onclick=startChallenge;
-    $('checkBtn').onclick=checkAnswer;
-    $('resetBtn').onclick=()=>{chosen=[];renderWords();$('feedback').classList.add('hidden');};
-  }
-  function renderWords(){
-    const bank=$('wordBank'), answer=$('answerBank'); bank.innerHTML=''; answer.innerHTML='';
-    words.forEach((word,index)=>{
-      if(chosen.includes(index)) return;
-      const b=document.createElement('button'); b.className='word-chip'; b.type='button'; b.textContent=word; b.onclick=()=>{chosen.push(index);renderWords();}; bank.appendChild(b);
-    });
-    for(let i=0;i<words.length;i++){
-      const slot=document.createElement('button'); slot.type='button'; slot.className='answer-slot'+(chosen[i]!==undefined?' filled':'');
-      slot.textContent=chosen[i]!==undefined?words[chosen[i]]:'Palavra '+(i+1);
-      slot.onclick=()=>{if(chosen[i]!==undefined){chosen.splice(i,1);renderWords();}};
-      answer.appendChild(slot);
-    }
-  }
-  async function startChallenge(){
-    $('startBtn').disabled=true;
-    try{
-      const snap=await teamRef.get();
-      if(snap.exists){
-        const data=snap.data();
-        if(data.uid!==user.uid){$('stateLabel').textContent='Esta mesa já foi iniciada em outro tablet. Chame a organização.';return;}
-        teamData=data; startedMillis=getStartedMillis(data);
-        if(data.completed){showCompleted(data);return;}
-      } else {
-        await teamRef.set({mesa:tableNumber,uid:user.uid,startedAt:firebase.firestore.FieldValue.serverTimestamp(),attempts:0,completed:false,elapsedMs:0});
-        const fresh=await teamRef.get();teamData=fresh.data();startedMillis=getStartedMillis(teamData);
-      }
-      words=shuffle(CHALLENGES[tableNumber].split(' ')); chosen=[];
-      $('startArea').classList.add('hidden');$('gameArea').classList.remove('hidden');
-      renderWords(); startTimer();
-   
-}catch(e){
-  console.error("Erro ao iniciar desafio:", e);
-  $('stateLabel').textContent =
-    "Erro Firebase: " + (e.code || e.name) + " — " + e.message;
-  $('startBtn').disabled=false;
+const params = new URLSearchParams(window.location.search);
+const mesaParam = params.get('mesa');
+const tableNumber = mesaParam === null ? NaN : Number(mesaParam);
+const isTV = params.get('painel') === '1';
+const $ = id => document.getElementById(id);
+let auth, db, user, teamRef, words = [], chosen = [], timerHandle = null, startedMillis = null, allTeams = {};
+
+function teamId(n) { return 'mesa-' + String(n).padStart(2, '0'); }
+function shuffle(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function formatTime(ms) { const s = Math.floor(Math.max(0, ms) / 1000), m = Math.floor(s / 60); return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function elapsed() { return startedMillis ? Math.max(0, Date.now() - startedMillis) : 0; }
+function getStartedMillis(data) {
+  if (!data || !data.startedAt) return null;
+  if (typeof data.startedAt.toMillis === 'function') return data.startedAt.toMillis();
+  const parsed = new Date(data.startedAt).getTime();
+  return Number.isFinite(parsed) ? parsed : null;
 }
-  function startTimer(){ if(timerHandle)clearInterval(timerHandle); timerHandle=setInterval(()=>{$('timer').textContent=formatTime(elapsed());},250); }
-  async function checkAnswer(){
-    if(chosen.length!==8){showFeedback(false,'Organizem as oito palavras antes de verificar.');return;}
-    const target=CHALLENGES[tableNumber].split(' ');
-    const answer=chosen.map(i=>words[i]);
-    const correct=answer.every((w,i)=>w===target[i]);
-    $('checkBtn').disabled=true;
-    try{
-      const current=await teamRef.get();
-      if(!current.exists || current.data().uid!==user.uid || current.data().completed) throw new Error('Esta partida não está mais disponível.');
-      const attempts=(current.data().attempts||0)+1;
-      const ms=elapsed();
-      const update={attempts:attempts,elapsedMs:ms,completed:correct};
-      if(correct) update.finishedAt=firebase.firestore.FieldValue.serverTimestamp();
-      await teamRef.update(update);
-      if(correct){ if(timerHandle)clearInterval(timerHandle); showCompleted({...current.data(),...update}); }
-      else { $('attempts').textContent=attempts+' tentativa(s)';showFeedback(false,'Ainda não! A frase não está na ordem correta. Tentem novamente.'); }
-    }catch(e){console.error(e);showFeedback(false,'Não foi possível registrar a resposta. Verifiquem a conexão ou chamem a organização.');}
-    finally{$('checkBtn').disabled=false;}
-  }
-  function showFeedback(ok,text){const el=$('feedback');el.className='feedback '+(ok?'ok':'no');el.textContent=text;el.classList.remove('hidden');}
-  function showCompleted(data){$('startArea').classList.add('hidden');$('gameArea').classList.add('hidden');$('doneArea').classList.remove('hidden');$('doneTime').textContent='Tempo da equipe: '+formatTime(data.elapsedMs||0)+' · '+(data.attempts||1)+' tentativa(s).';$('stateLabel').textContent='Desafio concluído!';}
-  function listenToOwnTeam(){teamRef.onSnapshot(s=>{if(!s.exists)return;const d=s.data();teamData=d;if(d.uid!==user.uid){$('startBtn').disabled=true;$('stateLabel').textContent='Esta mesa já está vinculada a outro tablet.';return;}if(d.completed && !$('doneArea').classList.contains('hidden'))return;if(d.completed)showCompleted(d);});}
+function showError(message) { $('errorText').textContent = message; $('errorView').classList.remove('hidden'); }
+function showStartError(error) {
+  const code = error && error.code ? error.code : (error && error.name ? error.name : 'erro');
+  const message = error && error.message ? error.message : String(error);
+  $('startError').textContent = 'Detalhe técnico: ' + code + ' — ' + message;
+  $('startError').classList.remove('hidden');
+  console.error('Erro ao iniciar desafio:', error);
+}
 
-  function renderTV(){
-    document.body.classList.add('tv');$('tvView').classList.remove('hidden');
-    db.collection('teams').onSnapshot(snapshot=>{
-      allTeams={};snapshot.forEach(doc=>{allTeams[doc.id]=doc.data();});drawTV();
-    },err=>{console.error(err);$('tvClock').textContent='Falha ao atualizar. Confira a conexão.';});
+function renderTablet() {
+  $('mesaPill').textContent = 'MESA ' + String(tableNumber).padStart(2, '0') + ' · ' + tableNumber + 'º ANDAR';
+  $('tabletView').classList.remove('hidden');
+  $('startBtn').addEventListener('click', startChallenge);
+  $('checkBtn').addEventListener('click', checkAnswer);
+  $('resetBtn').addEventListener('click', () => { chosen = []; renderWords(); $('feedback').classList.add('hidden'); });
+}
+
+function renderWords() {
+  const bank = $('wordBank'), answer = $('answerBank');
+  bank.innerHTML = ''; answer.innerHTML = '';
+  words.forEach((word, index) => {
+    if (chosen.includes(index)) return;
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'word-chip'; button.textContent = word;
+    button.addEventListener('click', () => { chosen.push(index); renderWords(); $('feedback').classList.add('hidden'); });
+    bank.appendChild(button);
+  });
+  for (let i = 0; i < 8; i++) {
+    const slot = document.createElement('button');
+    slot.type = 'button'; slot.className = 'answer-slot' + (chosen[i] !== undefined ? ' filled' : '');
+    slot.textContent = chosen[i] !== undefined ? words[chosen[i]] : 'Palavra ' + (i + 1);
+    slot.addEventListener('click', () => { if (chosen[i] !== undefined) { chosen.splice(i, 1); renderWords(); $('feedback').classList.add('hidden'); } });
+    answer.appendChild(slot);
   }
-  function drawTV(){
-    const completed=Object.entries(allTeams).filter(([id,d])=>d.completed).sort((a,b)=>{
-      const at=a[1].finishedAt?.toMillis?a[1].finishedAt.toMillis():Number.MAX_SAFE_INTEGER;
-      const bt=b[1].finishedAt?.toMillis?b[1].finishedAt.toMillis():Number.MAX_SAFE_INTEGER;
-      return at-bt;
-    });
-    $('tvProgress').textContent=completed.length+' de 14 andares concluídos';
-    $('tvClock').textContent=completed.length===0?'A construção está prestes a começar':(completed.length===14?'Obra concluída!':'A construção está avançando');
-    const building=$('construction');building.innerHTML='';
-    completed.forEach(([id,data],index)=>{
-      const floor=document.createElement('div');floor.className='built-floor';
-      const label=document.createElement('div');label.className='floor-name';label.textContent='MESA '+String(data.mesa).padStart(2,'0');floor.appendChild(label);
-      for(let i=0;i<8;i++){const win=document.createElement('div');win.className='window lit';const balcony=document.createElement('span');balcony.className='balcony';win.appendChild(balcony);floor.appendChild(win);}
-      floor.title=CHALLENGES[data.mesa];building.appendChild(floor);
-    });
-    building.style.height=(completed.length*39)+'px';
-    $('scaffold').style.height=Math.max(60,completed.length*39+55)+'px';
-    $('floorLog').innerHTML='';
-    completed.forEach(([id,data])=>{const tag=document.createElement('span');tag.className='floor-tag';tag.textContent='Mesa '+String(data.mesa).padStart(2,'0')+': '+CHALLENGES[data.mesa];$('floorLog').appendChild(tag);});
-    if(!completed.length)$('floorLog').textContent='Aguardando a primeira equipe...';
-    const ranking=completed.slice(0,3);$('ranking').innerHTML='';
-    for(let i=0;i<3;i++){
-      const card=document.createElement('div');card.className='rank-card';
-      if(ranking[i]){const data=ranking[i][1];card.innerHTML='<strong>'+(i+1)+'º LUGAR · MESA '+String(data.mesa).padStart(2,'0')+'</strong><span>'+formatTime(data.elapsedMs||0)+' · '+(data.attempts||1)+' tentativa(s)</span>';}
-      else card.innerHTML='<strong>'+(i+1)+'º LUGAR</strong><span>Aguardando equipe</span>';
-      $('ranking').appendChild(card);
+}
+
+function startTimer() {
+  if (timerHandle) clearInterval(timerHandle);
+  $('timer').textContent = formatTime(elapsed());
+  timerHandle = setInterval(() => { $('timer').textContent = formatTime(elapsed()); }, 250);
+}
+
+async function startChallenge() {
+  $('startBtn').disabled = true;
+  $('startError').classList.add('hidden');
+  $('stateLabel').textContent = 'Conferindo a conexão e preparando o desafio...';
+  try {
+    const snapshot = await teamRef.get();
+    if (snapshot.exists) {
+      const data = snapshot.data();
+      if (data.uid !== user.uid) {
+        $('stateLabel').textContent = 'Esta mesa já foi iniciada em outro tablet. Chame a organização.';
+        $('startBtn').disabled = true;
+        return;
+      }
+      startedMillis = getStartedMillis(data);
+      if (data.completed) { showCompleted(data); return; }
+      if (!startedMillis) startedMillis = Date.now();
+      $('attempts').textContent = (data.attempts || 0) + ' tentativas';
+    } else {
+      await teamRef.set({
+        mesa: tableNumber,
+        uid: user.uid,
+        startedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        attempts: 0,
+        completed: false,
+        elapsedMs: 0
+      });
+      const fresh = await teamRef.get();
+      if (!fresh.exists) throw new Error('O documento da equipe não apareceu após a criação.');
+      startedMillis = getStartedMillis(fresh.data()) || Date.now();
+      $('attempts').textContent = '0 tentativas';
     }
-    $('allDone').classList.toggle('hidden',completed.length!==14);
+    words = shuffle(CHALLENGES[tableNumber].trim().split(/\s+/));
+    chosen = [];
+    $('startArea').classList.add('hidden');
+    $('gameArea').classList.remove('hidden');
+    $('stateLabel').textContent = 'Organizem as oito palavras na ordem correta.';
+    renderWords(); startTimer();
+  } catch (error) {
+    $('stateLabel').textContent = 'Não foi possível iniciar o desafio.';
+    showStartError(error);
+    $('startBtn').disabled = false;
+  }
+}
+
+function showFeedback(ok, text) {
+  const element = $('feedback');
+  element.className = 'feedback ' + (ok ? 'ok' : 'no');
+  element.textContent = text;
+  element.classList.remove('hidden');
+}
+
+async function checkAnswer() {
+  if (chosen.length !== 8) { showFeedback(false, 'Organizem as oito palavras antes de verificar.'); return; }
+  const target = CHALLENGES[tableNumber].trim().split(/\s+/);
+  const answer = chosen.map(index => words[index]);
+  const correct = answer.every((word, index) => word === target[index]);
+  $('checkBtn').disabled = true;
+  try {
+    const current = await teamRef.get();
+    if (!current.exists) throw new Error('A partida não foi encontrada no Firestore.');
+    const data = current.data();
+    if (data.uid !== user.uid || data.completed) throw new Error('Esta partida não está mais disponível neste tablet.');
+    const attempts = (data.attempts || 0) + 1;
+    const ms = Math.floor(elapsed());
+    const update = { attempts, elapsedMs: ms, completed: correct };
+    if (correct) update.finishedAt = firebase.firestore.FieldValue.serverTimestamp();
+    await teamRef.update(update);
+    if (correct) {
+      if (timerHandle) clearInterval(timerHandle);
+      showCompleted({ ...data, ...update });
+    } else {
+      $('attempts').textContent = attempts + (attempts === 1 ? ' tentativa' : ' tentativas');
+      showFeedback(false, '✕ Ainda não! A frase não está na ordem correta. Reorganizem as palavras e tentem novamente.');
+    }
+  } catch (error) {
+    console.error('Erro ao verificar frase:', error);
+    showFeedback(false, 'Não foi possível registrar a resposta. ' + (error.code || error.message || 'Verifiquem a conexão.'));
+  } finally {
+    $('checkBtn').disabled = false;
+  }
+}
+
+function showCompleted(data) {
+  $('startArea').classList.add('hidden');
+  $('gameArea').classList.add('hidden');
+  $('doneArea').classList.remove('hidden');
+  $('doneTime').textContent = 'Tempo da equipe: ' + formatTime(data.elapsedMs || 0) + ' · ' + (data.attempts || 1) + ' tentativa(s).';
+  $('stateLabel').textContent = 'Desafio concluído!';
+}
+
+function renderTV() {
+  document.body.classList.add('tv');
+  $('tvView').classList.remove('hidden');
+  db.collection('teams').onSnapshot(snapshot => {
+    allTeams = {};
+    snapshot.forEach(document => { allTeams[document.id] = document.data(); });
+    drawTV();
+  }, error => {
+    console.error('Erro ao atualizar telão:', error);
+    $('tvClock').textContent = 'Falha na atualização: ' + (error.code || error.message);
+  });
+}
+
+function drawTV() {
+  const completed = Object.entries(allTeams)
+    .filter(([id, data]) => data.completed === true)
+    .sort((a, b) => {
+      const at = a[1].finishedAt && typeof a[1].finishedAt.toMillis === 'function' ? a[1].finishedAt.toMillis() : Number.MAX_SAFE_INTEGER;
+      const bt = b[1].finishedAt && typeof b[1].finishedAt.toMillis === 'function' ? b[1].finishedAt.toMillis() : Number.MAX_SAFE_INTEGER;
+      return at - bt;
+    });
+  $('tvProgress').textContent = completed.length + ' de 14 andares concluídos';
+  $('tvClock').textContent = completed.length === 0 ? 'A construção está prestes a começar' : (completed.length === 14 ? 'Obra concluída!' : 'A construção está avançando');
+
+  const floorStack = $('floorStack');
+  floorStack.innerHTML = '';
+  // Mostra os pavimentos de cima para baixo na fachada; cada mesa acende seu andar correspondente.
+  for (let floorNumber = 14; floorNumber >= 1; floorNumber--) {
+    const record = allTeams[teamId(floorNumber)];
+    const isBuilt = !!(record && record.completed === true);
+    const floor = document.createElement('div');
+    floor.className = 'building-floor' + (isBuilt ? ' built' : '');
+    const label = document.createElement('div');
+    label.className = 'floor-name';
+    label.textContent = String(floorNumber) + 'º';
+    floor.appendChild(label);
+    for (let i = 0; i < 8; i++) {
+      const windowElement = document.createElement('div');
+      windowElement.className = 'window' + (isBuilt ? ' lit' : '');
+      floor.appendChild(windowElement);
+    }
+    if (isBuilt) {
+      const phrase = document.createElement('div');
+      phrase.className = 'floor-phrase';
+      phrase.textContent = CHALLENGES[floorNumber];
+      floor.appendChild(phrase);
+      floor.title = CHALLENGES[floorNumber];
+    }
+    floorStack.appendChild(floor);
   }
 
-  async function boot(){
-    if(isTV){$('tvView').classList.remove('hidden');document.body.classList.add('tv');}
-    else if(Number.isInteger(tableNumber)&&tableNumber>=1&&tableNumber<=14){renderTablet();}
-    else {showError('Este link não identifica uma mesa. Use o endereço com ?mesa=1 até ?mesa=14, ou ?painel=1 para o telão.');return;}
-    try{
-      app=firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
-      await auth.signInAnonymously();user=auth.currentUser;
-      if(isTV)renderTV();
-      else {teamRef=db.collection('teams').doc(teamId(tableNumber));listenToOwnTeam();}
-    }catch(e){console.error(e);showError('Falha na conexão com o Firebase. Verifique se o domínio do GitHub Pages está autorizado no Firebase Authentication e se o login anônimo está ativado.');}
+  const floorLog = $('floorLog');
+  floorLog.innerHTML = '';
+  completed.slice().sort((a, b) => a[1].mesa - b[1].mesa).forEach(([id, data]) => {
+    const tag = document.createElement('span');
+    tag.className = 'floor-tag';
+    tag.textContent = 'Mesa ' + String(data.mesa).padStart(2, '0') + ': ' + CHALLENGES[data.mesa];
+    floorLog.appendChild(tag);
+  });
+  if (completed.length === 0) floorLog.textContent = 'Aguardando a primeira equipe...';
+
+  const ranking = completed.slice(0, 3);
+  const rankingElement = $('ranking');
+  rankingElement.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const card = document.createElement('div');
+    card.className = 'rank-card';
+    if (ranking[i]) {
+      const data = ranking[i][1];
+      const strong = document.createElement('strong');
+      strong.textContent = (i + 1) + 'º LUGAR · MESA ' + String(data.mesa).padStart(2, '0');
+      const span = document.createElement('span');
+      span.textContent = formatTime(data.elapsedMs || 0) + ' · ' + (data.attempts || 1) + ' tentativa(s)';
+      card.append(strong, span);
+    } else {
+      const strong = document.createElement('strong'); strong.textContent = (i + 1) + 'º LUGAR';
+      const span = document.createElement('span'); span.textContent = 'Aguardando equipe';
+      card.append(strong, span);
+    }
+    rankingElement.appendChild(card);
   }
-  boot();
+  $('allDone').classList.toggle('hidden', completed.length !== 14);
+}
+
+async function boot() {
+  if (isTV) {
+    // Exibe a tela do telão mesmo antes de qualquer equipe concluir.
+    $('tvView').classList.remove('hidden');
+    document.body.classList.add('tv');
+  } else if (Number.isInteger(tableNumber) && tableNumber >= 1 && tableNumber <= 14) {
+    renderTablet();
+  } else {
+    showError('Este link não identifica uma mesa. Use ?mesa=1 até ?mesa=14, ou ?painel=1 para o telão.');
+    return;
+  }
+
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    const credential = await auth.signInAnonymously();
+    user = credential.user;
+    if (isTV) {
+      renderTV();
+    } else {
+      teamRef = db.collection('teams').doc(teamId(tableNumber));
+      $('stateLabel').textContent = 'Conectado. Quando estiverem prontos, iniciem o desafio.';
+      // Verifica se já existe uma partida vinculada a outro tablet.
+      const existing = await teamRef.get();
+      if (existing.exists && existing.data().uid !== user.uid) {
+        $('startBtn').disabled = true;
+        $('stateLabel').textContent = 'Esta mesa já foi iniciada em outro tablet. Chame a organização.';
+      } else if (existing.exists && existing.data().completed) {
+        showCompleted(existing.data());
+      } else if (existing.exists) {
+        $('stateLabel').textContent = 'Partida iniciada neste tablet. Toque em começar para continuar.';
+      }
+    }
+  } catch (error) {
+    console.error('Falha na inicialização do Firebase:', error);
+    showError('Falha ao conectar com o Firebase: ' + (error.code || error.name || 'erro') + ' — ' + (error.message || 'verifique a autenticação e as regras do Firestore.'));
+  }
+}
+
+boot();
 </script>
 </body>
 </html>
