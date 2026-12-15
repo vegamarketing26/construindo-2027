@@ -326,7 +326,7 @@ body.has-demo .scene{height:calc(100dvh - 2.2rem)}
 @media(max-width:1400px){.veguito-capa{width:150px}}
 /* ultima capa: so o Veguito, sem escrita */
 .final-overlay{background:rgba(10,42,120,.88)}
-.final-veguito{background:transparent;border:none;box-shadow:none;padding:0;max-width:min(92vw,980px)}
+.final-veguito{max-width:min(88vw,520px);max-height:58dvh;object-fit:contain;animation:finalPop .8s cubic-bezier(.2,1.4,.4,1) both,dance 1.1s ease-in-out .8s infinite alternate}
 .final-veguito-img{width:100%;border-radius:28px;display:block;
   animation:veguitoPop .8s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes veguitoPop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
@@ -449,6 +449,20 @@ body.has-mesa .capa-star{display:none}
 body.has-mesa .capa-note{display:none}
 .ambient-flowers{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .mesa .ambient-flowers{position:fixed}
+
+/* final chamativo */
+.final-overlay{background:radial-gradient(circle at 50% 42%,rgba(64,150,255,.92),rgba(6,48,105,.97) 68%)}
+.final-overlay::before{content:"";position:absolute;left:50%;top:46%;width:150vmax;height:150vmax;
+  transform:translate(-50%,-50%);pointer-events:none;opacity:.16;
+  background:repeating-conic-gradient(from 0deg,#ffd94d 0 7deg,transparent 7deg 16deg);
+  animation:finalRays 46s linear infinite}
+@keyframes finalRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.final-title{position:relative;font-size:clamp(3rem,8.5vw,6.2rem);letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff8d6,#ffd94d 55%,#f5a623);-webkit-background-clip:text;
+  background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 rgba(6,48,105,.85)) drop-shadow(0 14px 34px rgba(255,180,0,.55))}
+.final-sub{position:relative;font-size:clamp(1.15rem,2.6vw,1.7rem);background:#fff;color:#123a6d;
+  padding:.55rem 1.4rem;border-radius:999px;border:3px solid #f0c850;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.final-veguito{position:relative;filter:drop-shadow(0 24px 44px rgba(0,0,0,.5))}
 
 </style>
 </head>
