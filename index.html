@@ -188,8 +188,13 @@
       words=shuffle(CHALLENGES[tableNumber].split(' ')); chosen=[];
       $('startArea').classList.add('hidden');$('gameArea').classList.remove('hidden');
       renderWords(); startTimer();
-    }catch(e){console.error(e);$('stateLabel').textContent='Não foi possível iniciar. Confira a conexão e as regras do Firestore.';$('startBtn').disabled=false;}
-  }
+   
+}catch(e){
+  console.error("Erro ao iniciar desafio:", e);
+  $('stateLabel').textContent =
+    "Erro Firebase: " + (e.code || e.name) + " — " + e.message;
+  $('startBtn').disabled=false;
+}
   function startTimer(){ if(timerHandle)clearInterval(timerHandle); timerHandle=setInterval(()=>{$('timer').textContent=formatTime(elapsed());},250); }
   async function checkAnswer(){
     if(chosen.length!==8){showFeedback(false,'Organizem as oito palavras antes de verificar.');return;}
